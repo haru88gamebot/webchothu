@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import {
   BadgeCheck, Heart, MapPin, Calendar, BookOpen, Ruler,
   ArrowRight, MessageCircle, HeartPulse, GraduationCap,
-  Lock, EyeOff, Palette, Star, Target, User
+  Lock, EyeOff, Palette, Star, Target
 } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -29,16 +29,6 @@ const hobbies = [
   { label: "Cổ Bì", icon: "🏡" },
 ];
 
-function AvatarPlaceholder() {
-  return (
-    <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-primary/50">
-      <User className="w-20 h-20" />
-      <p className="text-sm font-medium text-muted-foreground text-center px-4">
-        Gửi ảnh cho Minh Thư để<br />hiển thị ảnh đại diện ở đây
-      </p>
-    </div>
-  );
-}
 
 function App() {
   const { scrollYProgress } = useScroll();
@@ -140,8 +130,13 @@ function App() {
 
           {/* Avatar */}
           <div className="relative">
-            <div className="aspect-[3/4] rounded-[2rem] bg-gradient-to-tr from-pink-200/60 to-secondary/40 overflow-hidden relative shadow-2xl">
-              <AvatarPlaceholder />
+            <div className="aspect-[3/4] rounded-[2rem] overflow-hidden relative shadow-2xl">
+              <img
+                src="/avatar.jpg"
+                alt="Minh Thư"
+                className="w-full h-full object-cover object-top"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
             </div>
             <div className="absolute -bottom-6 -left-6 w-32 h-32 bg-secondary rounded-full -z-10 blur-3xl opacity-50"></div>
             <div className="absolute -top-6 -right-6 w-40 h-40 bg-primary/30 rounded-full -z-10 blur-3xl opacity-50"></div>
