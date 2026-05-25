@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 import GalleryPicker from "@/pages/gallery-picker";
+import Gallery from "@/pages/gallery";
 import { FloatingParticles } from "@/components/FloatingParticles";
 
 const calculateTimeLeft = () => {
@@ -131,6 +132,7 @@ function Home() {
               )}
             </a>
           ))}
+          <a href="/gallery" className="text-muted-foreground hover:text-primary transition-colors">Ảnh</a>
         </div>
       </nav>
 
@@ -141,21 +143,36 @@ function Home() {
           <img src="/hero-bg.png" alt="Hero background" className="w-full h-full object-cover opacity-70 mix-blend-overlay" />
         </motion.div>
 
-        <div className="relative z-10 text-center px-4 max-w-4xl mx-auto pt-20">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1 }}
-            className="mb-8 relative inline-block"
-          >
-            <div className="absolute inset-0 rounded-full animate-pulse-glow bg-primary/20 blur-xl"></div>
-            <div className="w-32 h-32 md:w-40 md:h-40 mx-auto rounded-full overflow-hidden border-4 border-white/50 shadow-2xl relative z-10">
-              <img src="/avatar.jpg" alt="Minh Thư" className="w-full h-full object-cover object-top" />
-            </div>
-            <div className="absolute -bottom-2 -right-2 bg-green-500 w-8 h-8 rounded-full border-4 border-background flex items-center justify-center shadow-lg z-20">
-               <div className="w-2.5 h-2.5 bg-white rounded-full animate-pulse"></div>
-            </div>
-          </motion.div>
+        <div className="relative z-10 text-center px-4 max-w-5xl mx-auto pt-20">
+          {/* Two main photos */}
+          <div className="flex items-end justify-center gap-4 mb-8">
+            <motion.div
+              initial={{ opacity: 0, x: -40, rotate: -3 }}
+              animate={{ opacity: 1, x: 0, rotate: -4 }}
+              transition={{ duration: 0.9, delay: 0.1, type: "spring" }}
+              className="relative"
+            >
+              <div className="absolute inset-0 bg-primary/30 rounded-3xl blur-xl animate-pulse-glow"></div>
+              <div className="w-36 h-48 md:w-48 md:h-64 rounded-3xl overflow-hidden border-4 border-white/60 shadow-2xl relative z-10 ring-2 ring-primary/30">
+                <img src="/main1.png" alt="Minh Thư" className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-700" />
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.3, type: "spring" }}
+              className="relative -mb-4"
+            >
+              <div className="absolute inset-0 bg-rose-400/30 rounded-3xl blur-xl animate-pulse-glow"></div>
+              <div className="w-44 h-60 md:w-60 md:h-80 rounded-3xl overflow-hidden border-4 border-white/70 shadow-2xl relative z-10 ring-2 ring-rose-300/40">
+                <img src="/main2.png" alt="Minh Thư" className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-700" />
+              </div>
+              <div className="absolute -bottom-2 -right-2 bg-green-500 w-8 h-8 rounded-full border-4 border-background flex items-center justify-center shadow-lg z-20">
+                <div className="w-2.5 h-2.5 bg-white rounded-full animate-pulse"></div>
+              </div>
+            </motion.div>
+          </div>
 
           <span className="inline-block py-1.5 px-4 rounded-full bg-secondary/80 text-secondary-foreground text-xs font-semibold tracking-widest mb-6 backdrop-blur-md border border-white/20 shadow-sm uppercase">
             Digital Identity Card
@@ -273,7 +290,7 @@ function Home() {
             <div className="aspect-[3/4] rounded-[2rem] overflow-hidden relative shadow-2xl border-[6px] border-white/50 p-2 glass-card">
               <div className="w-full h-full rounded-[1.5rem] overflow-hidden relative">
                 <img
-                  src="/avatar.jpg"
+                  src="/main2.png"
                   alt="Minh Thư"
                   className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-700"
                 />
@@ -507,6 +524,7 @@ function App() {
   return (
     <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
       <Switch>
+        <Route path="/gallery" component={Gallery} />
         <Route path="/gallery-picker" component={GalleryPicker} />
         <Route component={Home} />
       </Switch>
