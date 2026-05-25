@@ -1,15 +1,17 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import {
   BadgeCheck, Heart, MapPin, Calendar, BookOpen, Ruler,
-  ArrowRight, MessageCircle, HeartPulse, GraduationCap,
-  Lock, EyeOff, Palette, Star, Target, ChevronDown, Facebook, Sparkles
+  ArrowRight, HeartPulse, GraduationCap,
+  Lock, EyeOff, Palette, Target, ChevronDown, Facebook, Sparkles, KeyRound, Unlock
 } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 import GalleryPicker from "@/pages/gallery-picker";
 import Gallery from "@/pages/gallery";
 import { FloatingParticles } from "@/components/FloatingParticles";
+import { HamburgerMenu } from "@/components/HamburgerMenu";
+import { DonationModal } from "@/components/DonationModal";
 
 const calculateTimeLeft = () => {
   const difference = +new Date("2026-05-30T00:00:00") - +new Date();
@@ -77,12 +79,34 @@ function Home() {
 
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
   const [activeSection, setActiveSection] = useState("home");
+  const [donationOpen, setDonationOpen] = useState(false);
+  const [heroImg, setHeroImg] = useState(0);
+  const [secretUnlocked, setSecretUnlocked] = useState(false);
+  const [secretPwd, setSecretPwd] = useState("");
+  const [pwdError, setPwdError] = useState(false);
+
+  const VALID_PASSWORDS = ["19112007-11112011", "11112011"];
+
+  const checkPassword = () => {
+    if (VALID_PASSWORDS.includes(secretPwd.trim())) {
+      setSecretUnlocked(true);
+      setPwdError(false);
+    } else {
+      setPwdError(true);
+      setTimeout(() => setPwdError(false), 1500);
+    }
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
       setTimeLeft(calculateTimeLeft());
     }, 1000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const t = setInterval(() => setHeroImg((i) => (i + 1) % 2), 3500);
+    return () => clearInterval(t);
   }, []);
 
   useEffect(() => {
@@ -115,8 +139,9 @@ function Home() {
       />
 
       {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 py-4 px-6 md:px-12 flex justify-between items-center backdrop-blur-xl bg-background/50 border-b border-border/30">
-        <a href="#home" className="text-xl font-serif font-bold text-primary flex items-center gap-1 group">
+      <nav className="fixed top-0 left-0 right-0 z-50 py-4 px-6 md:px-12 flex items-center gap-4 backdrop-blur-xl bg-background/50 border-b border-border/30">
+        <HamburgerMenu onDonate={() => setDonationOpen(true)} />
+        <a href="#home" className="text-xl font-serif font-bold text-primary flex items-center gap-1 group mr-auto">
           Minh Thư <BadgeCheck className="w-5 h-5 text-blue-500 group-hover:scale-110 transition-transform" fill="currentColor" stroke="white" />
         </a>
         <div className="hidden md:flex gap-8 font-medium text-sm">
@@ -144,8 +169,9 @@ function Home() {
         </motion.div>
 
         <div className="relative z-10 text-center px-4 max-w-5xl mx-auto pt-20">
-          {/* Two main photos */}
+          {/* Two main photos with crossfade slideshow effect */}
           <div className="flex items-end justify-center gap-4 mb-8">
+            {/* Left photo */}
             <motion.div
               initial={{ opacity: 0, x: -40, rotate: -3 }}
               animate={{ opacity: 1, x: 0, rotate: -4 }}
@@ -154,10 +180,23 @@ function Home() {
             >
               <div className="absolute inset-0 bg-primary/30 rounded-3xl blur-xl animate-pulse-glow"></div>
               <div className="w-36 h-48 md:w-48 md:h-64 rounded-3xl overflow-hidden border-4 border-white/60 shadow-2xl relative z-10 ring-2 ring-primary/30">
-                <img src="/main1.png" alt="Minh Thư" className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-700" />
+                {/* Crossfade between photos */}
+                <AnimatePresence mode="crossfade">
+                  <motion.img
+                    key={heroImg === 0 ? "m1" : "m2"}
+                    src={heroImg === 0 ? "/main1.png" : "/main2.png"}
+                    alt="Minh Thư"
+                    initial={{ opacity: 0, scale: 1.08 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 1 }}
+                    className="absolute inset-0 w-full h-full object-cover object-top"
+                  />
+                </AnimatePresence>
               </div>
             </motion.div>
 
+            {/* Right photo */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
@@ -166,12 +205,34 @@ function Home() {
             >
               <div className="absolute inset-0 bg-rose-400/30 rounded-3xl blur-xl animate-pulse-glow"></div>
               <div className="w-44 h-60 md:w-60 md:h-80 rounded-3xl overflow-hidden border-4 border-white/70 shadow-2xl relative z-10 ring-2 ring-rose-300/40">
-                <img src="/main2.png" alt="Minh Thư" className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-700" />
+                <AnimatePresence mode="crossfade">
+                  <motion.img
+                    key={heroImg === 1 ? "m1b" : "m2b"}
+                    src={heroImg === 1 ? "/main1.png" : "/main2.png"}
+                    alt="Minh Thư"
+                    initial={{ opacity: 0, scale: 1.08 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 1 }}
+                    className="absolute inset-0 w-full h-full object-cover object-top"
+                  />
+                </AnimatePresence>
               </div>
               <div className="absolute -bottom-2 -right-2 bg-green-500 w-8 h-8 rounded-full border-4 border-background flex items-center justify-center shadow-lg z-20">
                 <div className="w-2.5 h-2.5 bg-white rounded-full animate-pulse"></div>
               </div>
             </motion.div>
+          </div>
+          
+          {/* Dot indicators */}
+          <div className="flex justify-center gap-2 mb-2">
+            {[0, 1].map((i) => (
+              <button
+                key={i}
+                onClick={() => setHeroImg(i)}
+                className={`h-1.5 rounded-full transition-all duration-500 ${heroImg === i ? "w-6 bg-primary" : "w-2 bg-white/40"}`}
+              />
+            ))}
           </div>
 
           <span className="inline-block py-1.5 px-4 rounded-full bg-secondary/80 text-secondary-foreground text-xs font-semibold tracking-widest mb-6 backdrop-blur-md border border-white/20 shadow-sm uppercase">
@@ -398,46 +459,184 @@ function Home() {
 
             <div className="glass-card p-8 md:p-14 rounded-[3rem] shadow-2xl relative overflow-hidden group">
               <div className="absolute inset-0 bg-gradient-to-br from-rose-100/20 via-transparent to-rose-200/20 animate-shimmer mix-blend-overlay"></div>
-              
-              {/* Locked / blurred content */}
-              <div className="relative mb-10 py-10 rounded-2xl border border-white/20 bg-white/10 shadow-inner">
-                <div className="select-none pointer-events-none blur-[6px] opacity-40 space-y-4">
-                  <div className="flex items-center justify-center gap-3 text-3xl font-semibold">
-                    <Heart className="w-8 h-8 text-rose-500" fill="currentColor" />
-                    <span className="font-serif italic">██████ ████ ████████████</span>
-                    <Heart className="w-8 h-8 text-rose-500" fill="currentColor" />
-                  </div>
-                  <p className="text-muted-foreground text-xl">Ngày bắt đầu: ██/██/████ — Kỷ niệm: ████████████</p>
-                  <p className="text-muted-foreground text-lg">████████████████████████████████████████████</p>
-                </div>
 
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-                  <motion.div 
-                    whileHover={{ scale: 1.1, rotate: [0, -10, 10, -10, 0] }}
-                    className="w-20 h-20 rounded-full bg-white/80 backdrop-blur-md border border-rose-100 shadow-xl flex items-center justify-center cursor-help"
+              <AnimatePresence mode="wait">
+                {!secretUnlocked ? (
+                  <motion.div
+                    key="locked"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    className="relative"
                   >
-                    <Lock className="w-10 h-10 text-rose-400" />
+                    {/* Blurred preview */}
+                    <div className="relative mb-8 py-10 rounded-2xl border border-white/20 bg-white/10 shadow-inner overflow-hidden">
+                      <div className="select-none pointer-events-none blur-[8px] opacity-30 space-y-3 px-6">
+                        <p className="font-serif text-2xl">Hai năm trước, trong một buổi trại hè...</p>
+                        <p className="text-lg">Thư đã thầm thích anh từ lần đầu gặp nhau...</p>
+                        <p className="text-base">Tháng Hai năm nay, hội đền — định mệnh lại sắp đặt...</p>
+                        <p className="text-base">Và rồi điều Thư không dám tin đã xảy ra... 💕</p>
+                      </div>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+                        <motion.div
+                          animate={{ rotate: [0, -8, 8, -8, 0] }}
+                          transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
+                          className="w-16 h-16 rounded-full bg-white/90 backdrop-blur-md shadow-xl flex items-center justify-center border border-rose-100"
+                        >
+                          <Lock className="w-8 h-8 text-rose-400" />
+                        </motion.div>
+                        <span className="text-xs font-bold text-rose-500 bg-white/90 px-4 py-1.5 rounded-full border border-rose-100 flex items-center gap-1.5 uppercase tracking-wider">
+                          <EyeOff className="w-3.5 h-3.5" /> Nội dung riêng tư
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Password input */}
+                    <div className="text-center mb-6">
+                      <p className="text-muted-foreground font-serif italic mb-5">Nhập mật khẩu để đọc câu chuyện của Thư và Vũ 🔐</p>
+                      <div className="flex flex-col sm:flex-row gap-3 max-w-sm mx-auto">
+                        <motion.div
+                          animate={pwdError ? { x: [-8, 8, -8, 8, 0] } : {}}
+                          transition={{ duration: 0.4 }}
+                          className="flex-1"
+                        >
+                          <input
+                            type="password"
+                            value={secretPwd}
+                            onChange={(e) => setSecretPwd(e.target.value)}
+                            onKeyDown={(e) => e.key === "Enter" && checkPassword()}
+                            placeholder="Nhập mật khẩu..."
+                            className={`w-full px-5 py-3 rounded-2xl border-2 bg-background/80 backdrop-blur-sm text-center font-mono tracking-widest outline-none transition-all ${
+                              pwdError ? "border-red-400 shake" : "border-border/40 focus:border-primary"
+                            }`}
+                          />
+                        </motion.div>
+                        <button
+                          onClick={checkPassword}
+                          className="flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-400 to-primary text-white font-semibold shadow-md hover:-translate-y-0.5 hover:shadow-primary/30 transition-all"
+                        >
+                          <KeyRound className="w-4 h-4" /> Mở
+                        </button>
+                      </div>
+                      {pwdError && (
+                        <motion.p
+                          initial={{ opacity: 0, y: -5 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="text-red-400 text-sm mt-3 font-medium"
+                        >
+                          ❌ Sai mật khẩu rồi! Thử lại nhé...
+                        </motion.p>
+                      )}
+                    </div>
+
+                    <div className="w-2/3 h-px bg-gradient-to-r from-transparent via-border to-transparent mx-auto my-8"></div>
+                    <a
+                      href="https://www.facebook.com/anhh.thhu.6537147"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-3 px-10 py-5 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 transition-all font-semibold shadow-lg hover:shadow-blue-500/30 hover:-translate-y-1 text-lg"
+                    >
+                      <Facebook className="w-6 h-6" /> Nhắn tin với Minh Thư
+                    </a>
                   </motion.div>
-                  <span className="text-sm font-semibold text-rose-600 bg-white/80 backdrop-blur-md px-5 py-2 rounded-full border border-rose-100 flex items-center gap-2 shadow-md tracking-wider uppercase">
-                    <EyeOff className="w-4 h-4" /> Không công khai
-                  </span>
-                </div>
-              </div>
+                ) : (
+                  <motion.div
+                    key="unlocked"
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.7 }}
+                    className="text-left"
+                  >
+                    {/* Unlocked badge */}
+                    <div className="flex items-center justify-center gap-2 mb-8">
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{ type: "spring", bounce: 0.6 }}
+                        className="flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 px-5 py-2.5 rounded-full font-semibold text-sm shadow-sm"
+                      >
+                        <Unlock className="w-4 h-4" /> Đã mở khoá — Chào mừng 💕
+                      </motion.div>
+                    </div>
 
-              <div className="w-2/3 h-px bg-gradient-to-r from-transparent via-border to-transparent mx-auto my-8"></div>
+                    {/* Story title */}
+                    <div className="text-center mb-10">
+                      <h3 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-2">Chuyện của Thư & Anh</h3>
+                      <div className="flex items-center justify-center gap-2 text-rose-400">
+                        <Heart className="w-4 h-4" fill="currentColor" />
+                        <span className="text-sm font-medium italic">Câu chuyện chỉ dành cho người đặc biệt</span>
+                        <Heart className="w-4 h-4" fill="currentColor" />
+                      </div>
+                    </div>
 
-              <p className="text-xl text-muted-foreground mb-10 font-serif italic">
-                Muốn biết thêm về chuyện tình cảm của Thư? <br className="hidden md:block"/>Nhắn tin hoặc liên hệ trực tiếp nhé 😉
-              </p>
+                    {/* Story paragraphs */}
+                    {[
+                      {
+                        icon: "🌿",
+                        title: "Lần đầu gặp nhau",
+                        text: "Hai năm trước, trong một buổi trại hè tổ chức tại xã, số phận đã khéo léo sắp đặt cho hai con người xa lạ có dịp gặp nhau lần đầu. Lúc đó, Thư chỉ là một cô bé nhỏ bé ngại ngùng — còn anh Vũ, chàng trai ấy đã vô tình để lại trong lòng Thư một cảm xúc mà Thư không biết phải gọi tên là gì...",
+                      },
+                      {
+                        icon: "🌙",
+                        title: "Thích thầm, lặng lẽ",
+                        text: "Thích thầm. Lặng lẽ. Và cất giữ riêng cho mình. Rồi sau đó, những tin nhắn dần thưa vắng — anh Vũ không còn nhắn tin cho Thư nữa. Cuộc sống tiếp diễn, nhưng trong tim Thư — hình ảnh của anh vẫn còn đó, như một nốt nhạc bỏ lỡ chờ được cất lên.",
+                      },
+                      {
+                        icon: "🏮",
+                        title: "Hội đền tháng Hai",
+                        text: "Tháng Hai năm nay, giữa tiếng trống hội đền rộn ràng, hai người lại vô tình chạm mặt nhau. Chỉ vài giây nhìn nhau — nhưng với Thư, khoảnh khắc đó đủ để cô quyết định: Lần này, mình sẽ không để lỡ nữa. Đêm hôm đó, Thư đã rủ thêm một người bạn, vòng vèo tìm nhà anh Vũ trong bóng tối — không tìm được, nhưng lại tình cờ nhìn thấy anh đang đi về cùng bạn bè.",
+                      },
+                      {
+                        icon: "💌",
+                        title: "Dũng cảm bày tỏ",
+                        text: "Từ hôm đó, những tin nhắn bắt đầu kết nối trở lại. Thư dần dũng cảm hơn — và rồi, Thư đã bày tỏ. Anh từ chối. Nhưng Thư Sói đâu có bỏ cuộc dễ thế. Kiên trì, chân thành, và đặc biệt là... quá đáng yêu — cô bé ấy cứ thế ở đó, không ồn ào nhưng không vắng mặt.",
+                      },
+                      {
+                        icon: "🌸",
+                        title: "Điều không ngờ tới",
+                        text: "Và rồi, điều Thư không dám tin đã xảy ra — anh Vũ tỏ tình với Thư. Thư ngạc nhiên đến mức hỏi lại cho chắc. Một lần. Hai lần. Và anh vẫn khẳng định — đó là sự thật. Từ hôm đó, Thư và anh Vũ đã yêu nhau. 💕",
+                      },
+                    ].map((para, i) => (
+                      <motion.div
+                        key={para.title}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.15 + i * 0.15 }}
+                        className="flex gap-5 mb-7 glass-card p-6 rounded-2xl hover:-translate-y-1 transition-transform"
+                      >
+                        <span className="text-3xl shrink-0 mt-0.5">{para.icon}</span>
+                        <div>
+                          <h4 className="font-serif font-bold text-lg text-primary mb-2">{para.title}</h4>
+                          <p className="text-muted-foreground leading-relaxed">{para.text}</p>
+                        </div>
+                      </motion.div>
+                    ))}
 
-              <a
-                href="https://www.facebook.com/anhh.thhu.6537147"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 px-10 py-5 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 transition-all font-semibold shadow-lg hover:shadow-blue-500/30 hover:-translate-y-1 text-lg"
-              >
-                <Facebook className="w-6 h-6" /> Nhắn tin với Minh Thư
-              </a>
+                    {/* Ending */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 1 }}
+                      className="mt-10 p-8 rounded-3xl bg-gradient-to-br from-rose-50/80 to-primary/10 border border-rose-200/50 text-center"
+                    >
+                      <div className="text-4xl mb-4">💕</div>
+                      <p className="font-serif italic text-xl text-foreground leading-relaxed mb-4">
+                        Thư mong rằng — câu chuyện này sẽ có một cái kết thật đẹp. Như trong những trang truyện mà Thư vẫn hay vẽ — nơi hai người bên nhau, không cần nói nhiều, chỉ cần có nhau là đủ.
+                      </p>
+                      <p className="text-primary font-bold text-lg">Mãi bên nhau nhé, anh Vũ ❤️</p>
+                    </motion.div>
+
+                    <div className="text-center mt-8">
+                      <button
+                        onClick={() => { setSecretUnlocked(false); setSecretPwd(""); }}
+                        className="text-xs text-muted-foreground hover:text-primary transition-colors underline underline-offset-4"
+                      >
+                        Khoá lại
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </motion.div>
         </div>
@@ -515,6 +714,7 @@ function Home() {
         </div>
       </footer>
 
+      <DonationModal open={donationOpen} onClose={() => setDonationOpen(false)} />
       <Toaster />
     </div>
   );
