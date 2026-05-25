@@ -1,22 +1,44 @@
 import React, { useState, useEffect } from "react";
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { BadgeCheck, Heart, MapPin, Calendar, BookOpen, Ruler, ArrowRight, Clock, MessageCircle, HeartPulse, GraduationCap, Lock, EyeOff } from "lucide-react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  BadgeCheck, Heart, MapPin, Calendar, BookOpen, Ruler,
+  ArrowRight, MessageCircle, HeartPulse, GraduationCap,
+  Lock, EyeOff, Palette, Star, Target, User
+} from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 
 const calculateTimeLeft = () => {
   const difference = +new Date("2026-05-30T00:00:00") - +new Date();
-  let timeLeft = {};
-
   if (difference > 0) {
-    timeLeft = {
+    return {
       ngày: Math.floor(difference / (1000 * 60 * 60 * 24)),
       giờ: Math.floor((difference / (1000 * 60 * 60)) % 24),
       phút: Math.floor((difference / 1000 / 60) % 60),
-      giây: Math.floor((difference / 1000) % 60)
+      giây: Math.floor((difference / 1000) % 60),
     };
   }
-  return timeLeft as Record<string, number>;
+  return {} as Record<string, number>;
 };
+
+const hobbies = [
+  { label: "Vẽ", icon: "🎨" },
+  { label: "Màu hồng", icon: "🩷" },
+  { label: "Nhỏ nhắn", icon: "🌸" },
+  { label: "Thư Sói", icon: "🐺" },
+  { label: "11/11", icon: "✨" },
+  { label: "Cổ Bì", icon: "🏡" },
+];
+
+function AvatarPlaceholder() {
+  return (
+    <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-primary/50">
+      <User className="w-20 h-20" />
+      <p className="text-sm font-medium text-muted-foreground text-center px-4">
+        Gửi ảnh cho Minh Thư để<br />hiển thị ảnh đại diện ở đây
+      </p>
+    </div>
+  );
+}
 
 function App() {
   const { scrollYProgress } = useScroll();
@@ -26,11 +48,11 @@ function App() {
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
 
   useEffect(() => {
-    const timer = setTimeout(() => {
+    const timer = setInterval(() => {
       setTimeLeft(calculateTimeLeft());
     }, 1000);
-    return () => clearTimeout(timer);
-  });
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <div className="relative min-h-screen bg-background overflow-hidden text-foreground">
@@ -41,6 +63,7 @@ function App() {
         </a>
         <div className="hidden md:flex gap-6 font-medium text-sm">
           <a href="#about" className="hover:text-primary transition-colors">Giới thiệu</a>
+          <a href="#hobbies" className="hover:text-primary transition-colors">Sở thích</a>
           <a href="#relationship" className="hover:text-primary transition-colors">Tình cảm</a>
           <a href="#exam" className="hover:text-primary transition-colors">Mục tiêu</a>
         </div>
@@ -52,7 +75,7 @@ function App() {
           <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background z-10" />
           <img src="/hero-bg.png" alt="Hero background" className="w-full h-full object-cover opacity-60" />
         </motion.div>
-        
+
         <div className="relative z-10 text-center px-4 max-w-3xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -65,8 +88,11 @@ function App() {
             <h1 className="text-5xl md:text-7xl font-bold font-serif mb-4 flex items-center justify-center gap-3">
               Minh Thư <BadgeCheck className="w-10 h-10 text-blue-500" fill="currentColor" stroke="white" />
             </h1>
-            <p className="text-xl md:text-2xl text-muted-foreground font-light mb-8 italic">
-              "Petite, spirited, and ready to conquer the world."
+            <p className="text-xl md:text-2xl text-muted-foreground font-light mb-4 italic">
+              "Nhỏ nhắn nhưng mạnh mẽ — như đoá hoa anh đào giữa chiều vàng."
+            </p>
+            <p className="text-base text-primary font-semibold mb-8 tracking-wide">
+              ❤️ Yêu V
             </p>
             <a href="#about" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg hover:shadow-xl">
               Khám phá thêm <ArrowRight className="w-4 h-4" />
@@ -89,70 +115,111 @@ function App() {
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-2">Hồ sơ cá nhân</h2>
               <div className="w-20 h-1 bg-primary rounded-full"></div>
             </div>
-            
+
             <div className="space-y-4">
-              <div className="flex items-center gap-4 p-4 rounded-2xl bg-card border border-card-border shadow-sm">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                  <span className="font-serif font-bold text-xl">T</span>
+              {[
+                { icon: <span className="font-serif font-bold text-xl">T</span>, label: "Biệt danh", value: "Thư Sói 🐺" },
+                { icon: <Calendar className="w-6 h-6" />, label: "Ngày sinh", value: "11/11/2011" },
+                { icon: <MapPin className="w-6 h-6" />, label: "Quê quán", value: "Cổ Bì, Bình Giang, TP Hải Phòng" },
+                { icon: <BookOpen className="w-6 h-6" />, label: "Học vấn", value: "THCS Cổ Bì" },
+                { icon: <Ruler className="w-6 h-6" />, label: "Ngoại hình", value: "~1m50 | ~37kg" },
+                { icon: <Palette className="w-6 h-6" />, label: "Màu yêu thích", value: "Hồng 🩷" },
+              ].map(({ icon, label, value }) => (
+                <div key={label} className="flex items-center gap-4 p-4 rounded-2xl bg-card border border-border shadow-sm hover:shadow-md transition-shadow">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                    {icon}
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider">{label}</p>
+                    <p className="font-semibold text-lg">{value}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">Biệt danh</p>
-                  <p className="font-semibold text-lg">Thư Sói</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 p-4 rounded-2xl bg-card border border-card-border shadow-sm">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                  <Calendar className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">Ngày sinh</p>
-                  <p className="font-semibold text-lg">11/11/2011</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 p-4 rounded-2xl bg-card border border-card-border shadow-sm">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                  <MapPin className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">Quê quán</p>
-                  <p className="font-semibold text-lg">Cổ Bì, Bình Giang, TP Hải Phòng</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 p-4 rounded-2xl bg-card border border-card-border shadow-sm">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                  <BookOpen className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">Học vấn</p>
-                  <p className="font-semibold text-lg">THCS Cổ Bì</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 p-4 rounded-2xl bg-card border border-card-border shadow-sm">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                  <Ruler className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">Ngoại hình</p>
-                  <p className="font-semibold text-lg">~1m50 | ~37kg <span className="text-muted-foreground text-sm font-normal italic">(nhỏ nhắn, đáng yêu)</span></p>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
-          
+
+          {/* Avatar */}
           <div className="relative">
-            <div className="aspect-[3/4] rounded-[2rem] bg-gradient-to-tr from-primary/20 to-secondary/40 overflow-hidden relative shadow-2xl p-4">
-               <div className="w-full h-full rounded-[1.5rem] bg-background/40 backdrop-blur-sm border border-white/20 flex items-center justify-center text-center p-8">
-                  <p className="font-serif text-2xl italic text-primary/80">"Soft yet confident — like fresh cherry blossoms with golden afternoon light."</p>
-               </div>
+            <div className="aspect-[3/4] rounded-[2rem] bg-gradient-to-tr from-pink-200/60 to-secondary/40 overflow-hidden relative shadow-2xl">
+              <AvatarPlaceholder />
             </div>
             <div className="absolute -bottom-6 -left-6 w-32 h-32 bg-secondary rounded-full -z-10 blur-3xl opacity-50"></div>
             <div className="absolute -top-6 -right-6 w-40 h-40 bg-primary/30 rounded-full -z-10 blur-3xl opacity-50"></div>
           </div>
         </motion.div>
+      </section>
+
+      {/* Hobbies & Personality Section */}
+      <section id="hobbies" className="py-20 px-6 md:px-12 bg-primary/5">
+        <div className="max-w-4xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+            className="text-center mb-12"
+          >
+            <Star className="w-10 h-10 text-primary mx-auto mb-4" />
+            <h2 className="text-3xl md:text-4xl font-serif font-bold mb-2">Sở thích & Tính cách</h2>
+            <div className="w-20 h-1 bg-primary rounded-full mx-auto"></div>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="bg-card border border-border rounded-3xl p-6 shadow-md text-center hover:shadow-lg transition-shadow"
+            >
+              <div className="text-5xl mb-4">🎨</div>
+              <h3 className="font-serif font-bold text-xl mb-2">Vẽ</h3>
+              <p className="text-muted-foreground text-sm">Thư yêu thích nghệ thuật và thể hiện bản thân qua nét vẽ — mỗi bức tranh là một câu chuyện riêng.</p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="bg-card border border-border rounded-3xl p-6 shadow-md text-center hover:shadow-lg transition-shadow"
+            >
+              <div className="text-5xl mb-4">🩷</div>
+              <h3 className="font-serif font-bold text-xl mb-2">Màu Hồng</h3>
+              <p className="text-muted-foreground text-sm">Màu sắc yêu thích — nhẹ nhàng, dịu dàng và đầy sức sống, giống như chính con người Minh Thư vậy.</p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="bg-card border border-border rounded-3xl p-6 shadow-md text-center hover:shadow-lg transition-shadow"
+            >
+              <div className="text-5xl mb-4">🐺</div>
+              <h3 className="font-serif font-bold text-xl mb-2">Thư Sói</h3>
+              <p className="text-muted-foreground text-sm">Biệt danh nói lên tất cả — nhỏ nhắn nhưng có tinh thần mạnh mẽ và cá tính riêng không lẫn vào đâu được.</p>
+            </motion.div>
+          </div>
+
+          {/* Tags */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="flex flex-wrap gap-3 justify-center"
+          >
+            {hobbies.map(({ label, icon }) => (
+              <span
+                key={label}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-background border border-primary/30 text-sm font-medium text-primary shadow-sm hover:bg-primary/5 transition-colors"
+              >
+                {icon} {label}
+              </span>
+            ))}
+          </motion.div>
+        </div>
       </section>
 
       {/* Relationship Section */}
@@ -168,12 +235,11 @@ function App() {
             <HeartPulse className="w-16 h-16 text-destructive mx-auto mb-6" />
             <h2 className="text-3xl md:text-4xl font-serif font-bold mb-6">Tình trạng mối quan hệ</h2>
 
-            <div className="bg-card border border-card-border p-8 md:p-12 rounded-[2rem] shadow-xl relative overflow-hidden">
+            <div className="bg-card border border-border p-8 md:p-12 rounded-[2rem] shadow-xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-64 h-64 bg-destructive/5 rounded-full blur-3xl"></div>
 
               {/* Locked / blurred content */}
-              <div className="relative mb-8">
-                {/* Blurred placeholder text */}
+              <div className="relative mb-8 py-6">
                 <div className="select-none pointer-events-none blur-sm opacity-60 space-y-3">
                   <div className="flex items-center justify-center gap-2 text-2xl font-semibold">
                     <Heart className="w-6 h-6 text-destructive" fill="currentColor" />
@@ -184,12 +250,11 @@ function App() {
                   <p className="text-muted-foreground">████████████████████████████████████████████</p>
                 </div>
 
-                {/* Lock overlay */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-                  <div className="w-16 h-16 rounded-full bg-background/80 backdrop-blur-sm border border-border shadow-lg flex items-center justify-center">
+                  <div className="w-16 h-16 rounded-full bg-background/90 backdrop-blur-sm border border-border shadow-lg flex items-center justify-center">
                     <Lock className="w-8 h-8 text-primary" />
                   </div>
-                  <span className="text-sm font-semibold text-foreground bg-background/80 backdrop-blur-sm px-3 py-1 rounded-full border border-border flex items-center gap-1">
+                  <span className="text-sm font-semibold text-foreground bg-background/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-border flex items-center gap-1.5 shadow-sm">
                     <EyeOff className="w-3.5 h-3.5" /> Không công khai
                   </span>
                 </div>
@@ -198,7 +263,7 @@ function App() {
               <div className="w-full h-px bg-border my-6"></div>
 
               <p className="text-lg text-muted-foreground mb-8">
-                Muốn biết thêm về chuyện tình cảm của Thư? Nhắn tin hoặc liên hệ trực tiếp với Minh Thư nhé 😉
+                Muốn biết thêm về chuyện tình cảm của Thư? Nhắn tin hoặc liên hệ trực tiếp nhé 😉
               </p>
 
               <a
@@ -214,7 +279,7 @@ function App() {
         </div>
       </section>
 
-      {/* Countdown Section */}
+      {/* Countdown / Exam Section */}
       <section id="exam" className="py-24 px-6 md:px-12 max-w-5xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
@@ -224,29 +289,33 @@ function App() {
           className="bg-gradient-to-br from-primary to-primary/80 rounded-[3rem] p-8 md:p-16 text-primary-foreground text-center relative overflow-hidden shadow-2xl"
         >
           <div className="absolute top-0 left-0 w-full h-full bg-[url('/hero-bg.png')] opacity-10 bg-cover mix-blend-overlay"></div>
-          
+
           <div className="relative z-10">
             <GraduationCap className="w-20 h-20 mx-auto mb-6 opacity-90" />
-            <h2 className="text-4xl md:text-5xl font-serif font-bold mb-4">Kỳ thi vào Cấp 3</h2>
+            <h2 className="text-4xl md:text-5xl font-serif font-bold mb-2">Kỳ thi vào Cấp 3</h2>
+            <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full mb-6 mt-2">
+              <Target className="w-4 h-4" />
+              <span className="font-semibold text-sm tracking-wide">Mục tiêu: Trường THPT Đường An</span>
+            </div>
             <p className="text-xl md:text-2xl font-light opacity-90 mb-12">
-              Thời gian đếm ngược đến dấu mốc quan trọng nhất! Cố lên Minh Thư!
+              Thời gian đếm ngược đến dấu mốc quan trọng nhất! Cố lên Minh Thư! 💪
             </p>
-            
+
             <div className="flex flex-wrap justify-center gap-4 md:gap-8">
               {Object.keys(timeLeft).length > 0 ? (
                 Object.entries(timeLeft).map(([unit, value]) => (
                   <div key={unit} className="flex flex-col items-center">
                     <div className="w-24 h-24 md:w-32 md:h-32 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center mb-3 shadow-inner border border-white/30">
-                      <span className="text-4xl md:text-5xl font-bold">{value}</span>
+                      <span className="text-4xl md:text-5xl font-bold tabular-nums">{String(value).padStart(2, "0")}</span>
                     </div>
                     <span className="text-sm md:text-base uppercase tracking-wider font-semibold opacity-90">{unit}</span>
                   </div>
                 ))
               ) : (
-                <div className="text-3xl font-bold">Kỳ thi đã bắt đầu! Chúc Thư thi tốt! 🌟</div>
+                <div className="text-3xl font-bold">Kỳ thi đã bắt đầu! Chúc Thư thi thật tốt! 🌟</div>
               )}
             </div>
-            
+
             <p className="mt-12 text-lg italic opacity-80 font-serif">
               "Thành công không đến từ may mắn, nó đến từ sự nỗ lực không ngừng nghỉ."
             </p>
@@ -256,12 +325,12 @@ function App() {
 
       {/* Footer */}
       <footer className="py-12 text-center border-t border-border">
-        <p className="text-muted-foreground flex items-center justify-center gap-2 font-medium">
+        <p className="text-muted-foreground flex items-center justify-center gap-2 font-medium text-lg">
           © 2026 MINH THƯ <BadgeCheck className="w-5 h-5 text-blue-500" fill="currentColor" stroke="white" />
         </p>
         <p className="text-sm text-muted-foreground mt-2 opacity-60">All rights reserved.</p>
       </footer>
-      
+
       <Toaster />
     </div>
   );
