@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { BadgeCheck, Heart, MapPin, Calendar, BookOpen, Ruler, ArrowRight, Clock, MessageCircle, HeartPulse, GraduationCap } from "lucide-react";
+import { BadgeCheck, Heart, MapPin, Calendar, BookOpen, Ruler, ArrowRight, Clock, MessageCircle, HeartPulse, GraduationCap, Lock, EyeOff } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 
 const calculateTimeLeft = () => {
@@ -167,27 +167,47 @@ function App() {
           >
             <HeartPulse className="w-16 h-16 text-destructive mx-auto mb-6" />
             <h2 className="text-3xl md:text-4xl font-serif font-bold mb-6">Tình trạng mối quan hệ</h2>
-            
-            <div className="bg-card border border-card-border p-8 md:p-12 rounded-[2rem] shadow-xl relative overflow-hidden group">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-destructive/5 rounded-full blur-3xl group-hover:bg-destructive/10 transition-colors"></div>
-              
-              <h3 className="text-2xl font-semibold mb-2 flex items-center justify-center gap-2">
-                Đang hẹn hò cùng <span className="text-destructive font-serif italic text-3xl">Anh Vũ (Phạm Đắc Vũ)</span> <Heart className="w-6 h-6 text-destructive" fill="currentColor" />
-              </h3>
-              
-              <div className="w-full h-px bg-border my-8"></div>
-              
+
+            <div className="bg-card border border-card-border p-8 md:p-12 rounded-[2rem] shadow-xl relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-destructive/5 rounded-full blur-3xl"></div>
+
+              {/* Locked / blurred content */}
+              <div className="relative mb-8">
+                {/* Blurred placeholder text */}
+                <div className="select-none pointer-events-none blur-sm opacity-60 space-y-3">
+                  <div className="flex items-center justify-center gap-2 text-2xl font-semibold">
+                    <Heart className="w-6 h-6 text-destructive" fill="currentColor" />
+                    <span className="font-serif italic">██████ ████ ████████████</span>
+                    <Heart className="w-6 h-6 text-destructive" fill="currentColor" />
+                  </div>
+                  <p className="text-muted-foreground text-lg">Ngày bắt đầu: ██/██/████ — Kỷ niệm: ████████████████</p>
+                  <p className="text-muted-foreground">████████████████████████████████████████████</p>
+                </div>
+
+                {/* Lock overlay */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+                  <div className="w-16 h-16 rounded-full bg-background/80 backdrop-blur-sm border border-border shadow-lg flex items-center justify-center">
+                    <Lock className="w-8 h-8 text-primary" />
+                  </div>
+                  <span className="text-sm font-semibold text-foreground bg-background/80 backdrop-blur-sm px-3 py-1 rounded-full border border-border flex items-center gap-1">
+                    <EyeOff className="w-3.5 h-3.5" /> Không công khai
+                  </span>
+                </div>
+              </div>
+
+              <div className="w-full h-px bg-border my-6"></div>
+
               <p className="text-lg text-muted-foreground mb-8">
-                Thông tin về chuyện tình cảm? Liên hệ mua hoặc nhắn tin với Minh Thư để biết thêm chi tiết 😉
+                Muốn biết thêm về chuyện tình cảm của Thư? Nhắn tin hoặc liên hệ trực tiếp với Minh Thư nhé 😉
               </p>
-              
-              <a 
-                href="https://www.facebook.com/anhh.thhu.6537147" 
-                target="_blank" 
+
+              <a
+                href="https://www.facebook.com/anhh.thhu.6537147"
+                target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition-all font-medium shadow-lg hover:shadow-xl hover:-translate-y-1"
               >
-                <MessageCircle className="w-5 h-5" /> Kết nối qua Facebook
+                <MessageCircle className="w-5 h-5" /> Nhắn tin với Minh Thư
               </a>
             </div>
           </motion.div>
