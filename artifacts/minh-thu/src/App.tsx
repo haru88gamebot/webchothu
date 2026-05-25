@@ -12,6 +12,7 @@ import Gallery from "@/pages/gallery";
 import { FloatingParticles } from "@/components/FloatingParticles";
 import { HamburgerMenu } from "@/components/HamburgerMenu";
 import { DonationModal } from "@/components/DonationModal";
+import { MusicPlayer } from "@/components/MusicPlayer";
 
 const calculateTimeLeft = () => {
   const difference = +new Date("2026-05-30T00:00:00") - +new Date();
@@ -27,12 +28,14 @@ const calculateTimeLeft = () => {
 };
 
 const hobbies = [
-  { label: "Vẽ", icon: "🎨" },
+  { label: "Chụp ảnh", icon: "📸" },
+  { label: "Mua sắm thời trang", icon: "👗" },
+  { label: "Đi chơi", icon: "🎡" },
+  { label: "Ngủ", icon: "💤" },
+  { label: "Sân si", icon: "😤" },
+  { label: "Nói xấu", icon: "🗣️" },
   { label: "Màu hồng", icon: "🩷" },
-  { label: "Nhỏ nhắn", icon: "🌸" },
   { label: "Thư Sói", icon: "🐺" },
-  { label: "11/11", icon: "✨" },
-  { label: "Cổ Bì", icon: "🏡" },
 ];
 
 function AnimatedCounter({ value, label, max }: { value: number; label: string; max: number }) {
@@ -316,7 +319,7 @@ function Home() {
                 { icon: <Calendar className="w-6 h-6" />, label: "Ngày sinh", value: "11/11/2011" },
                 { icon: <MapPin className="w-6 h-6" />, label: "Quê quán", value: "Cổ Bì, Bình Giang, TP Hải Phòng" },
                 { icon: <BookOpen className="w-6 h-6" />, label: "Học vấn", value: "THCS Cổ Bì" },
-                { icon: <Ruler className="w-6 h-6" />, label: "Ngoại hình", value: "~1m50 | ~37kg" },
+                { icon: <Ruler className="w-6 h-6" />, label: "Ngoại hình", value: "~1m47 | ~38kg" },
                 { icon: <Palette className="w-6 h-6" />, label: "Màu yêu thích", value: "Hồng 🩷" },
               ].map(({ icon, label, value }, i) => (
                 <motion.div 
@@ -388,9 +391,9 @@ function Home() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
             {[
-              { icon: "🎨", title: "Vẽ", desc: "Thư yêu thích nghệ thuật và thể hiện bản thân qua nét vẽ — mỗi bức tranh là một câu chuyện riêng." },
-              { icon: "🩷", title: "Màu Hồng", desc: "Màu sắc yêu thích — nhẹ nhàng, dịu dàng và đầy sức sống, giống như chính con người Minh Thư vậy." },
-              { icon: "🐺", title: "Thư Sói", desc: "Biệt danh nói lên tất cả — nhỏ nhắn nhưng có tinh thần mạnh mẽ và cá tính riêng không lẫn vào đâu được." }
+              { icon: "📸", title: "Chụp ảnh", desc: "Thư thích chụp ảnh lắm — nhưng lại hay ngại khi bị người khác chụp. Thư chụp người chứ không thích người chụp Thư 😅" },
+              { icon: "👗", title: "Mua sắm & Đi chơi", desc: "Mua đồ thời trang và đi chơi là hai thứ Thư không bao giờ chán — nhỏ nhắn nhưng phong cách cực kỳ có gu!" },
+              { icon: "💤", title: "Ngủ & Sân si", desc: "Ngủ là đam mê số một. Còn sân si và nói xấu? Ai chứ Thư Sói thì không che giấu bao giờ — honest queen 👑" }
             ].map((item, i) => (
               <motion.div
                 key={item.title}
@@ -715,6 +718,7 @@ function Home() {
       </footer>
 
       <DonationModal open={donationOpen} onClose={() => setDonationOpen(false)} />
+      <MusicPlayer />
       <Toaster />
     </div>
   );
