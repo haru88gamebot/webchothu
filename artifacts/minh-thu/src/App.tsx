@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Switch, Route, Router as WouterRouter } from "wouter";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
   BadgeCheck, Heart, MapPin, Calendar, BookOpen, Ruler,
@@ -6,6 +7,7 @@ import {
   Lock, EyeOff, Palette, Star, Target
 } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
+import GalleryPicker from "@/pages/gallery-picker";
 
 const calculateTimeLeft = () => {
   const difference = +new Date("2026-05-30T00:00:00") - +new Date();
@@ -30,7 +32,7 @@ const hobbies = [
 ];
 
 
-function App() {
+function Home() {
   const { scrollYProgress } = useScroll();
   const yHero = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
   const opacityHero = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
@@ -328,6 +330,17 @@ function App() {
 
       <Toaster />
     </div>
+  );
+}
+
+function App() {
+  return (
+    <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+      <Switch>
+        <Route path="/gallery-picker" component={GalleryPicker} />
+        <Route component={Home} />
+      </Switch>
+    </WouterRouter>
   );
 }
 
