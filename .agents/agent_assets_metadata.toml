@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "UvHQx0N_iSluG9Ph2zT7I"
+uri = "file://artifacts/minh-thu/public/hero-bg.png"
+type = "image"
+title = "Soft pastel floral background"
